@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<!-- ICON LIBRARY -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)),
+    url("https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1920&q=80");
+
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* LOGIN BOX */
+.login-box {
+    width: 350px;
+    padding: 35px;
+
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(255,140,0,0.5);
+
+    text-align: center;
+    color: white;
+}
+
+/* TITLE */
+.login-box h2 {
+    margin-bottom: 20px;
+    color: orange;
+}
+
+/* INPUT FIX */
+.login-box input {
+    width: 100%;
+    padding: 12px 45px 12px 12px;
+    margin: 10px 0;
+
+    border: none;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* PASSWORD WRAPPER */
+.password-box {
+    position: relative;
+    width: 100%;
+}
+
+/* EYE ICON */
+.password-box i {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: black;
+}
+
+/* BUTTON */
+.login-box button {
+    width: 100%;
+    padding: 12px;
+
+    background: linear-gradient(to right, orange, #ff7b00);
+    border: none;
+    border-radius: 8px;
+
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.login-box button:hover {
+    background: #ff7b00;
+}
+
+/* ICON */
+.icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+<div class="icon">🌇</div>
+<h2>Admin Login</h2>
+
+<form method="POST">
+
+<input type="text" name="username" placeholder="Username" required>
+
+<div class="password-box">
+    <input type="password" id="password" name="password" placeholder="Password" required>
+    <i class="fa-solid fa-eye" id="togglePassword"></i>
+</div>
+
+<button type="submit">Login</button>
+
+</form>
+
+</div>
+
+<!-- JS -->
+<script>
+const toggle = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+toggle.addEventListener("click", function () {
+    const type = password.type === "password" ? "text" : "password";
+    password.type = type;
+
+    this.classList.toggle("fa-eye");
+    this.classList.toggle("fa-eye-slash");
+});
+</script>
+
+</body>
+</html>

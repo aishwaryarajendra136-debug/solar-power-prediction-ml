@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarSight — DC Power Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+{% raw %}
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sun-gold: #F5A623;
+    --sun-amber: #E8760A;
+    --sun-orange: #D94F00;
+    --sunset-red: #B83232;
+    --sky-deep: #1A0533;
+    --sky-mid: #2D1054;
+    --sky-horizon: #7B2D8B;
+    --horizon-glow: #FF6B35;
+    --cloud-purple: #4A1A6B;
+    --glass-bg: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-hover: rgba(255,255,255,0.11);
+    --text-bright: #FFF8F0;
+    --text-muted: rgba(255,248,240,0.6);
+    --text-dim: rgba(255,248,240,0.35);
+    --accent-glow: #F5A623;
+    --success-glow: #4ADE80;
+    --card-radius: 20px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background:
+      linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)),
+      url('https://images.unsplash.com/photo-1466611653911-95081537e5b7') no-repeat center/cover;
+    color: var(--text-bright);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+  }
+
+  .container {
+    position: relative;
+    margin-left: 0;
+    width: 100%;
+    padding: 32px 24px 60px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+
+  .logo-group { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, #F5C842, #E8760A);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: 0 4px 20px rgba(245,166,35,0.4);
+    position: relative; overflow: hidden;
+  }
+  .logo-icon::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 60%);
+  }
+  .logo-text { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--sun-gold); }
+
+  .header-right { display: flex; align-items: center; gap: 16px; }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 100px;
+    background: rgba(74,222,128,0.12);
+    border: 1px solid rgba(74,222,128,0.25);
+    font-size: 13px; font-weight: 500; color: #4ADE80;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .time-display {
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    color: var(--text-muted); letter-spacing: 1px;
+  }
+
+  .glass-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .glass-card:hover { background: var(--glass-hover); border-color: rgba(255,255,255,0.18); }
+
+  .prediction-hero {
+    padding: 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .prediction-hero::before {
+    content: '';
+    position: absolute;
+    top: -40%; right: -10%;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,166,35,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sun-gold); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-label::before { content: ''; width: 20px; height: 2px; background: var(--sun-gold); }
+
+  .hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+
+  .hero-title {
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .hero-power {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 8vw, 88px);
+    font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, #FFEE99 0%, #F5A623 50%, #E8760A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -2px;
+    margin-bottom: 4px;
+    transition: all 0.5s ease;
+  }
+  .hero-unit { font-size: 18px; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+  .hero-subtitle { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+  .hero-gauge {
+    width: 160px; height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+  .gauge-fill {
+    fill: none; stroke-width: 10; stroke-linecap: round;
+    stroke: url(#gaugeGrad);
+    stroke-dasharray: 282.74;
+    stroke-dashoffset: 282.74;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .gauge-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .gauge-pct { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--text-bright); }
+  .gauge-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .inputs-section {
+    padding: 32px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: 16px; font-weight: 700;
+    color: var(--text-bright); display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(245,166,35,0.15); border: 1px solid rgba(245,166,35,0.25);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+
+  .inputs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  .input-card {
+    padding: 24px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .input-card:hover { background: rgba(255,255,255,0.09); border-color: rgba(245,166,35,0.3); }
+  .input-card::before {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-color, var(--sun-gold)), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .input-card:focus-within::before { opacity: 1; }
+
+  .input-card[data-type="ambient"]     { --accent-color: #60A5FA; }
+  .input-card[data-type="module"]      { --accent-color: #F5A623; }
+  .input-card[data-type="irradiation"] { --accent-color: #FCD34D; }
+
+  .input-label-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .input-label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .input-unit-badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    background: rgba(255,255,255,0.07); color: var(--text-dim);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .input-value-display {
+    font-family: var(--font-display); font-size: 36px; font-weight: 800;
+    color: var(--text-bright); margin-bottom: 16px; line-height: 1;
+    transition: color 0.3s;
+  }
+
+  .range-wrapper { position: relative; }
+  input[type="range"] {
+    width: 100%; height: 6px;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--sun-gold);
+    box-shadow: 0 0 10px rgba(245,166,35,0.5);
+    cursor: pointer; border: 3px solid rgba(255,255,255,0.3);
+    transition: transform 0.2s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"].blue::-webkit-slider-thumb   { background: #60A5FA; box-shadow: 0 0 10px rgba(96,165,250,0.5); }
+  input[type="range"].yellow::-webkit-slider-thumb { background: #FCD34D; box-shadow: 0 0 10px rgba(252,211,77,0.5); }
+
+  .range-minmax { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--text-dim); }
+
+  .predict-btn {
+    width: 100%; padding: 18px;
+    font-family: var(--font-display); font-size: 16px; font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(135deg, #F5C842 0%, #F5A623 50%, #E8760A 100%);
+    color: #1A0533;
+    margin-top: 24px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 32px rgba(245,166,35,0.35);
+  }
+  .predict-btn:hover  { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(245,166,35,0.5); }
+  .predict-btn:active { transform: translateY(0); }
+  .predict-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 60%);
+  }
+  .predict-btn.loading { pointer-events: none; opacity: 0.8; }
+
+  .metrics-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .metric-card { padding: 24px; text-align: center; }
+  .metric-icon  { font-size: 24px; margin-bottom: 10px; }
+  .metric-value {
+    font-family: var(--font-display); font-size: 28px; font-weight: 800;
+    color: var(--text-bright); margin-bottom: 4px; line-height: 1;
+  }
+  .metric-label  { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .metric-change { font-size: 12px; margin-top: 6px; }
+  .metric-change.up   { color: #4ADE80; }
+  .metric-change.down { color: #F87171; }
+
+  .charts-row {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 20px; margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .chart-card  { padding: 28px; }
+  .chart-title {
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    color: var(--text-muted); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .chart-wrapper { position: relative; height: 220px; }
+
+  .history-card {
+    padding: 28px;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+
+  .table-scroll { overflow-x: auto; margin-top: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { border-bottom: 1px solid rgba(255,255,255,0.08); }
+  th {
+    padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 500;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px;
+  }
+  td { padding: 14px 16px; color: var(--text-bright); border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tbody tr { transition: background 0.2s; }
+  tbody tr:hover { background: rgba(255,255,255,0.04); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+  .badge-high { background: rgba(74,222,128,0.15);  color: #4ADE80; }
+  .badge-mid  { background: rgba(245,166,35,0.15);  color: #F5A623; }
+  .badge-low  { background: rgba(248,113,113,0.15); color: #F87171; }
+
+  .status-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 28px;
+    animation: fadeUp 0.6s 0.6s ease both;
+  }
+
+  .status-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .status-dot.green { background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
+  .status-dot.amber { background: #F5A623; box-shadow: 0 0 8px #F5A623; }
+
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px);  } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 999;
+    padding: 16px 24px; border-radius: 14px;
+    background: rgba(30,15,50,0.95); border: 1px solid rgba(245,166,35,0.3);
+    backdrop-filter: blur(20px); font-size: 14px;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .inputs-grid  { grid-template-columns: 1fr; }
+    .metrics-row  { grid-template-columns: repeat(2, 1fr); }
+    .charts-row   { grid-template-columns: 1fr; }
+    .hero-grid    { grid-template-columns: 1fr; }
+    .hero-gauge   { display: none; }
+  }
+</style>
+{% endraw %}
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo-group">
+      <div class="logo-icon">☀</div>
+      <div class="logo-text">Solar<span>Sight</span></div>
+    </div>
+    <div class="header-right">
+      <div class="time-display" id="clock">--:-- --</div>
+      <div class="live-badge"><div class="live-dot"></div>Live Prediction</div>
+    </div>
+  </header>
+
+  <!-- PREDICTION HERO -->
+  <div class="glass-card prediction-hero">
+    <div class="hero-label">DC Power Output</div>
+    <div class="hero-grid">
+      <div class="hero-main">
+        <div class="hero-title">Predicted Generation</div>
+        <div>
+          <span class="hero-power" id="heroValue">—</span>
+          <span class="hero-unit">W</span>
+        </div>
+        <div class="hero-subtitle" id="heroSub">Enter values below and click Predict</div>
+      </div>
+      <div class="hero-gauge">
+        <svg class="gauge-svg" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#F5C842"/>
+              <stop offset="100%" style="stop-color:#E8760A"/>
+            </linearGradient>
+          </defs>
+          <circle class="gauge-bg" cx="50" cy="50" r="45"/>
+          <circle class="gauge-fill" id="gaugeFill" cx="50" cy="50" r="45"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-pct" id="gaugePct">—%</div>
+          <div class="gauge-lbl">Capacity</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT CONTROLS -->
+  <div class="glass-card inputs-section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="icon">⚙</div>
+        Environmental Parameters
+      </div>
+    </div>
+
+    <div class="inputs-grid">
+      <div class="input-card" data-type="ambient">
+        <div class="input-label-row">
+          <span class="input-label">Ambient Temp</span>
+          <span class="input-unit-badge">°C</span>
+        </div>
+        <div class="input-value-display" id="ambientDisplay">25.0</div>
+        <div class="range-wrapper">
+          <input type="range" class="blue" id="ambientSlider" min="-10" max="50" step="0.5" value="25">
+        </div>
+        <div class="range-minmax"><span>-10°C</span><span>50°C</span></div>
+      </div>
+
+      <div class="input-card" data-type="module">
+        <div class="input-label-row">
+          <span class="input-label">Module Temp</span>
+          <span class="input-unit-badge">°C</span>
+        </div>
+        <div class="input-value-display" id="moduleDisplay">45.0</div>
+        <div class="range-wrapper">
+          <input type="range" id="moduleSlider" min="0" max="90" step="0.5" value="45">
+        </div>
+        <div class="range-minmax"><span>0°C</span><span>90°C</span></div>
+      </div>
+
+      <div class="input-card" data-type="irradiation">
+        <div class="input-label-row">
+          <span class="input-label">Irradiation</span>
+          <span class="input-unit-badge">W/m²</span>
+        </div>
+        <div class="input-value-display" id="irradDisplay">600.0</div>
+        <div class="range-wrapper">
+          <input type="range" class="yellow" id="irradSlider" min="0" max="1200" step="10" value="600">
+        </div>
+        <div class="range-minmax"><span>0</span><span>1200 W/m²</span></div>
+      </div>
+    </div>
+
+    <button class="predict-btn" id="predictBtn" onclick="runPrediction()">
+      ☀ Predict DC Power Output
+    </button>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-row">
+    <div class="glass-card metric-card">
+      <div class="metric-icon">🌡</div>
+      <div class="metric-value" id="metricAmb">25.0°C</div>
+      <div class="metric-label">Ambient Temp</div>
+      <div class="metric-change up" id="metricAmbChg">— stable</div>
+    </div>
+    <div class="glass-card metric-card">
+      <div class="metric-icon">🔆</div>
+      <div class="metric-value" id="metricMod">45.0°C</div>
+      <div class="metric-label">Module Temp</div>
+      <div class="metric-change" id="metricModChg">— stable</div>
+    </div>
+    <div class="glass-card metric-card">
+      <div class="metric-icon">☀</div>
+      <div class="metric-value" id="metricIrr">600 W/m²</div>
+      <div class="metric-label">Irradiation</div>
+      <div class="metric-change up" id="metricIrrChg">— stable</div>
+    </div>
+    <div class="glass-card metric-card">
+      <div class="metric-icon">⚡</div>
+      <div class="metric-value" id="metricDC">—</div>
+      <div class="metric-label">DC Power (W)</div>
+      <div class="metric-change up" id="metricDCChg">awaiting prediction</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="glass-card chart-card">
+      <div class="chart-title">Prediction History — DC Power (W)</div>
+      <div class="chart-wrapper">
+        <canvas id="historyChart"></canvas>
+      </div>
+    </div>
+    <div class="glass-card chart-card">
+      <div class="chart-title">Input Correlation</div>
+      <div class="chart-wrapper">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY TABLE -->
+  <div class="glass-card history-card">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="icon">📋</div>
+        Prediction Log
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Ambient Temp</th>
+            <th>Module Temp</th>
+            <th>Irradiation</th>
+            <th>DC Power</th>
+            <th>Level</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <tr>
+            <td colspan="6" style="text-align:center; color: var(--text-dim); padding: 32px;">
+              No predictions yet — enter values and click Predict
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STATUS FOOTER -->
+  <div class="glass-card status-footer">
+    <div class="status-item"><div class="status-dot green"></div>Model: Linear Regression</div>
+    <div class="status-item"><div class="status-dot green"></div>
+      <!-- Jinja2 safely used HERE (outside {% raw %} block) -->
+      User: {{ username }}
+    </div>
+    <div class="status-item" style="color: var(--text-dim); font-size: 12px;">SolarSight v1.0 — DC Power Predictor</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+// ─── CLOCK ───────────────────────────────────────────────────────────────────
+function updateClock() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── SLIDER SYNC ─────────────────────────────────────────────────────────────
+function syncSlider(sliderId, displayId) {
+  const slider  = document.getElementById(sliderId);
+  const display = document.getElementById(displayId);
+  slider.addEventListener('input', () => {
+    display.textContent = parseFloat(slider.value).toFixed(1);
+    updateMetricCards();
+  });
+}
+syncSlider('ambientSlider', 'ambientDisplay');
+syncSlider('moduleSlider',  'moduleDisplay');
+syncSlider('irradSlider',   'irradDisplay');
+
+function updateMetricCards() {
+  const amb = parseFloat(document.getElementById('ambientSlider').value);
+  const mod = parseFloat(document.getElementById('moduleSlider').value);
+  const irr = parseFloat(document.getElementById('irradSlider').value);
+  document.getElementById('metricAmb').textContent = amb.toFixed(1) + '°C';
+  document.getElementById('metricMod').textContent = mod.toFixed(1) + '°C';
+  document.getElementById('metricIrr').textContent = irr.toFixed(0) + ' W/m²';
+}
+
+// ─── CHARTS ──────────────────────────────────────────────────────────────────
+const histLabels = [], histData = [];
+
+const histChart = new Chart(document.getElementById('historyChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: histLabels,
+    datasets: [{
+      label: 'DC Power (W)',
+      data: histData,
+      borderColor: '#F5A623',
+      backgroundColor: 'rgba(245,166,35,0.12)',
+      borderWidth: 2.5,
+      pointBackgroundColor: '#F5C842',
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      fill: true,
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: 'rgba(255,248,240,0.45)', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: { ticks: { color: 'rgba(255,248,240,0.45)', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+    }
+  }
+});
+
+const radarChart = new Chart(document.getElementById('radarChart').getContext('2d'), {
+  type: 'radar',
+  data: {
+    labels: ['Ambient Temp', 'Module Temp', 'Irradiation', 'DC Output', 'Efficiency'],
+    datasets: [{
+      label: 'Current',
+      data: [50, 50, 50, 0, 50],
+      borderColor: '#F5A623',
+      backgroundColor: 'rgba(245,166,35,0.15)',
+      pointBackgroundColor: '#F5C842',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        ticks: { display: false },
+        grid: { color: 'rgba(255,255,255,0.08)' },
+        pointLabels: { color: 'rgba(255,248,240,0.5)', font: { size: 10 } },
+        angleLines: { color: 'rgba(255,255,255,0.06)' }
+      }
+    }
+  }
+});
+
+// ─── GAUGE ───────────────────────────────────────────────────────────────────
+const GAUGE_CIRC = 2 * Math.PI * 45; // 282.74
+
+function updateGauge(pct) {
+  const offset = GAUGE_CIRC - (GAUGE_CIRC * pct / 100);
+  document.getElementById('gaugeFill').style.strokeDashoffset = offset;
+  document.getElementById('gaugePct').textContent = Math.round(pct) + '%';
+}
+
+// ─── LOCAL PREDICTION (fallback) ─────────────────────────────────────────────
+function localPredict(ambTemp, modTemp, irrad) {
+  const panelCapacityW = 2000;
+  const stdIrrad = 1000, stdTemp = 25, tempCoeff = 0.004;
+  let basePower    = (irrad / stdIrrad) * panelCapacityW;
+  const tempDerate = 1 - tempCoeff * Math.max(0, modTemp - stdTemp);
+  const ambFactor  = 1 + 0.001 * Math.max(0, stdTemp - ambTemp);
+  let pred = basePower * tempDerate * ambFactor;
+  return parseFloat(Math.max(0, Math.min(panelCapacityW, pred)).toFixed(2));
+}
+
+// ─── LEVEL BADGE ─────────────────────────────────────────────────────────────
+function getLevel(dcPower) {
+  if (dcPower > 1400) return { lvl: 'High',   cls: 'badge-high' };
+  if (dcPower > 600)  return { lvl: 'Medium', cls: 'badge-mid'  };
+  return                     { lvl: 'Low',    cls: 'badge-low'  };
+}
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+let predHistory = [], lastPred = null;
+
+function savePrediction(record) {
+  try {
+    const all = JSON.parse(localStorage.getItem('solarsight-predictions') || '[]');
+    all.unshift(record);
+    if (all.length > 500) all.splice(500);
+    localStorage.setItem('solarsight-predictions', JSON.stringify(all));
+  } catch(e) { console.warn('Save failed', e); }
+}
+
+function loadStoredPredictions() {
+  try {
+    const all = JSON.parse(localStorage.getItem('solarsight-predictions') || '[]');
+    if (!all.length) return;
+    predHistory = all;
+    all.slice(0, 10).reverse().forEach(r => { histLabels.push(r.t); histData.push(r.dcPower); });
+    histChart.update('active');
+    const latest = all[0];
+    document.getElementById('heroValue').textContent   = latest.dcPower.toFixed(1);
+    document.getElementById('heroSub').textContent     = `Last predicted at ${latest.t}`;
+    document.getElementById('metricDC').textContent    = latest.dcPower.toFixed(1);
+    document.getElementById('metricDCChg').textContent = `${all.length} total predictions`;
+    lastPred = latest.dcPower;
+    updateGauge(Math.min(100, (latest.dcPower / 2000) * 100));
+    renderTable();
+  } catch(e) { console.warn('Load failed', e); }
+}
+
+function renderTable() {
+  const tbody = document.getElementById('historyTableBody');
+  if (!predHistory.length) return;
+  tbody.innerHTML = predHistory.map(r => {
+    const { lvl, cls } = getLevel(r.dcPower);
+    return `<tr>
+      <td style="color:var(--text-muted);font-size:13px;">${r.t}</td>
+      <td>${r.amb.toFixed(1)}°C</td>
+      <td>${r.mod.toFixed(1)}°C</td>
+      <td>${r.irr.toFixed(0)} W/m²</td>
+      <td style="font-family:var(--font-display);font-weight:700;color:#F5C842;">${r.dcPower.toFixed(2)} W</td>
+      <td><span class="badge ${cls}">${lvl}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+loadStoredPredictions();
+
+// ─── MAIN PREDICTION ─────────────────────────────────────────────────────────
+(function () {
+  window.runPrediction = async function () {
+    const btn = document.getElementById('predictBtn');
+    const amb = parseFloat(document.getElementById('ambientSlider').value);
+    const mod = parseFloat(document.getElementById('moduleSlider').value);
+    const irr = parseFloat(document.getElementById('irradSlider').value);
+
+    btn.classList.add('loading');
+    btn.textContent = '⏳ Predicting...';
+
+    let dcPower, usedFallback = false;
+
+    try {
+      const fd = new FormData();
+      fd.append('ambient',     amb);
+      fd.append('module',      mod);
+      fd.append('irradiation', irr);
+      // username injected safely by Flask before the {% raw %} block ends
+      fd.append('user', document.getElementById('_username').value);
+
+      const res = await fetch('/predict', { method: 'POST', body: fd, signal: AbortSignal.timeout(5000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      const parsed = parseFloat(data.result);
+      if (isNaN(parsed)) throw new Error('Invalid result');
+      dcPower = parsed;
+
+    } catch (err) {
+      console.warn('Backend error, using local model:', err.message);
+      dcPower      = localPredict(amb, mod, irr);
+      usedFallback = true;
+    }
+
+    // Update hero
+    document.getElementById('heroValue').textContent = dcPower.toFixed(1);
+    document.getElementById('heroSub').textContent   =
+      `Predicted at ${new Date().toLocaleTimeString()}${usedFallback ? ' · local model' : ''}`;
+
+    // Update gauge
+    updateGauge(Math.min(100, (dcPower / 2000) * 100));
+
+    // Update metric cards
+    document.getElementById('metricAmb').textContent = amb.toFixed(1) + '°C';
+    document.getElementById('metricMod').textContent = mod.toFixed(1) + '°C';
+    document.getElementById('metricIrr').textContent = irr.toFixed(0) + ' W/m²';
+    document.getElementById('metricDC').textContent  = dcPower.toFixed(1);
+
+    if (lastPred !== null) {
+      const diff = dcPower - lastPred;
+      const el   = document.getElementById('metricDCChg');
+      el.textContent = `${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(1)}W`;
+      el.className   = 'metric-change ' + (diff >= 0 ? 'up' : 'down');
+    }
+    lastPred = dcPower;
+
+    // Update line chart
+    const t2 = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    histLabels.push(t2); histData.push(dcPower);
+    if (histLabels.length > 10) { histLabels.shift(); histData.shift(); }
+    histChart.update('active');
+
+    // Update radar chart
+    radarChart.data.datasets[0].data = [
+      ((amb + 10) / 60) * 100,
+      (mod / 90) * 100,
+      (irr / 1200) * 100,
+      (dcPower / 2000) * 100,
+      Math.min(100, (dcPower / (irr + 1)) * 100)
+    ];
+    radarChart.update('active');
+
+    // Save & render
+    const rec = { t: t2, amb, mod, irr, dcPower };
+    predHistory.unshift(rec);
+    savePrediction(rec);
+    renderTable();
+
+    btn.classList.remove('loading');
+    btn.textContent = '☀ Predict DC Power Output';
+    showToast(
+      usedFallback ? `⚠ Local model: ${dcPower.toFixed(2)} W` : `✓ Predicted & Saved: ${dcPower.toFixed(2)} W`,
+      usedFallback ? 'amber' : 'green'
+    );
+  };
+})();
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'green') {
+  const t = document.getElementById('toast');
+  t.textContent       = msg;
+  t.style.borderColor = type === 'green' ? 'rgba(74,222,128,0.4)' : 'rgba(245,166,35,0.4)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+{% endraw %}
+
+<!-- Hidden input to pass Flask session username into JS (safe — outside raw block) -->
+<input type="hidden" id="_username" value="{{ username }}">
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>About</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: #ec9a4ed1;
+}
+.navbar {
+            display: flex;
+            justify-content: right;
+            gap: 30px;
+            padding: 15px;
+            background: rgba(255,140,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar a {
+            color: rgb(9, 6, 6);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .navbar a:hover {
+            color: #ffd000;
+        }
+
+
+/* HERO IMAGE */
+.hero {
+    height: 60vh;
+    background: url("https://images.unsplash.com/photo-1501973801540-537f08ccae7b") no-repeat center/cover;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    padding-left: 60px;
+}
+
+.hero h1 {
+    font-size: 60px;
+    margin: 0;
+    color:black;
+}
+
+.hero p {
+    font-size: 20px;
+    color: black;
+}
+
+/* MAIN CONTENT */
+.container {
+    padding: 40px 60px;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+/* CARD STYLE */
+.card {
+    background: rgba(41, 29, 14, 0.716);
+    border: 1px solid rgba(187, 119, 37, 0.688);
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(183, 110, 22, 0.589);
+}
+
+/* TITLE */
+.card h2 {
+    color: orange;
+    margin-bottom: 10px;
+}
+
+/* TEXT */
+.card p, .card li {
+    line-height: 1.6;
+    color: #ddd;
+}
+
+/* LIST */
+ul {
+    padding-left: 20px;
+}
+
+/* BOOKING FULL WIDTH */
+.booking {
+    margin-top: 2px;
+}
+
+/* ICON STYLE (simple emoji) */
+.icon {
+    font-size: 20px;
+    margin-right: 8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <a href="/">🏚️Home</a>
+    <a href="/dashboard">🎯Dashboard</a>
+    <a href="/help">📞Help</a>
+    
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div>
+        <h1>About Us</h1>
+        <p>Smart Solar Power Prediction System</p>
+    </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+    <div class="grid">
+
+        <!-- PROJECT -->
+        <div class="card">
+            <h2>💡 Project Overview</h2>
+            <p>
+                This project is a Solar Power Prediction System that helps users estimate
+                solar energy generation based on environmental conditions.
+                It uses machine learning to analyze inputs like temperature,
+                radiation, and weather data to provide accurate predictions.
+            </p>
+        </div>
+
+        <!-- TECHNOLOGY -->
+        <div class="card">
+            <h2>⚙ Technologies Used</h2>
+            <ul>
+                <li><b>Python</b> – Backend logic</li>
+                <li><b>Flask</b> – Web framework</li>
+                <li><b>HTML</b> – Page structure</li>
+                <li><b>CSS</b> – Styling</li>
+                <li><b>Random Forest</b> – Prediction algorithm</li>
+            </ul>
+        </div>
+        <!-- BOOKING SECTION -->
+    <div class="card booking">
+        <h2>📅 Booking</h2>
+        <p>
+            Users can schedule solar installations directly through the system.
+            They provide details such as name, address, and preferred date.
+            Our team will handle the booking and installation process smoothly.
+        </p>
+        <p>
+            If your booking and installation is aproved/reject we will share message to you.
+        </p>
+    </div>
+
+        
+
+        <!-- INPUT OUTPUT -->
+        <div class="card">
+            <h2>📊 Input & Output</h2>
+
+            <p><b>Input:</b></p>
+            <ul>
+                <li>Temperature</li>
+                <li>Solar Radiation (W/m²)</li>
+                <li>Humidity</li>
+                <li>Wind Speed</li>
+            </ul>
+
+            <p><b>Output:</b></p>
+            <ul>
+                <li>Predicted Solar Power (kW)</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- WORKING -->
+        <div class="card">
+            <h2>⚡ How It Works</h2>
+            <ul>
+                <li>User enters input values</li>
+                <li>Data sent to ML model</li>
+                <li>Random Forest predicts output</li>
+                <li>Result shown instantly</li>
+            </ul>
+        </div>
+
+</div>
+
+</body>
+</html>

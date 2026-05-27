@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "user": "",
+        "ambient": -3.0,
+        "module": 8.5,
+        "irradiation": 120.0,
+        "output": 13050.72
+    },
+    {
+        "id": 2,
+        "user": "",
+        "ambient": -1.5,
+        "module": 7.5,
+        "irradiation": 90.0,
+        "output": 13050.72
+    }
+]

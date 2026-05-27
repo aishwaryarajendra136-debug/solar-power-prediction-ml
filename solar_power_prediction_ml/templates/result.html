@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e") no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        /* CENTER BOX */
+        .result-box {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            width: 380px;
+            text-align: center;
+            box-shadow: 0 0 30px orange;
+        }
+
+        h1 {
+            color: #ffd000;
+        }
+
+        .value {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #ffcc33;
+        }
+
+        p {
+            color: #ccc;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(to right, #ffb347, #ff6a00);
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="result-box">
+
+    <h1>🌞 Predicted Solar Power</h1>
+
+    <div class="value">{{ result }}</div>
+
+    <p>Units Generated (kW)</p>
+
+    <a href="/prediction">
+        <button>Predict Again</button>
+    </a>
+
+    <br>
+
+    <a href="/dashboard">
+        <button>Go to Dashboard</button>
+    </a>
+
+</div>
+
+</body>
+</html>

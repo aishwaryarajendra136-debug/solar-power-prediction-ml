@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Help</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --orange: #ff6a00;
+            --amber: #ffb347;
+            --amber-border: rgba(255,179,71,0.3);
+            --glass: rgba(255,255,255,0.06);
+            --glass-hover: rgba(255,255,255,0.1);
+            --green: #00ff9c;
+            --text-dim: rgba(255,255,255,0.55);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee') no-repeat center center/cover;
+            background-attachment: fixed;
+        }
+
+        .overlay {
+            background: rgba(0,0,0,0.78);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            background: linear-gradient(to right, #ff6a00, #ffb347);
+            box-shadow: 0 0 30px rgba(255,106,0,0.6);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar h2 { color: #1a0800; font-size: 20px; }
+        .navbar a {
+            color: #1a0800;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .navbar a:hover { opacity: 0.6; }
+
+        /* HERO */
+        .page-hero {
+            text-align: center;
+            padding: 50px 20px 30px;
+            animation: fadeDown 0.6s ease both;
+        }
+        .page-hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(52px, 9vw, 90px);
+            letter-spacing: 5px;
+            background: linear-gradient(135deg, #ffe066, #ff6a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        .page-hero p {
+            color: var(--text-dim);
+            font-size: 14px;
+            margin-top: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .section { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+        /* CARD */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 26px 30px;
+            margin: 20px 0;
+            border-radius: 18px;
+            border: 1px solid var(--amber-border);
+            box-shadow: 0 8px 32px rgba(255,106,0,0.12);
+            transition: background 0.3s;
+            animation: fadeUp 0.5s ease both;
+        }
+        .card:hover { background: var(--glass-hover); }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--amber);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--amber-border);
+        }
+
+        .card p, .card li {
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 4px; }
+
+        /* FORM */
+        .form-group { margin-bottom: 14px; }
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--amber);
+            margin-bottom: 6px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--amber-border);
+            background: rgba(255,255,255,0.07);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        input:focus, textarea:focus {
+            border-color: var(--amber);
+            background: rgba(255,255,255,0.11);
+        }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.3); }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to right, #ff6a00, #ffb347);
+            color: #1a0800;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(255,106,0,0.4);
+            margin-top: 6px;
+        }
+        .submit-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(255,106,0,0.55);
+        }
+
+        .success-msg {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 16px;
+            background: rgba(0,255,156,0.08);
+            border: 1px solid rgba(0,255,156,0.2);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* ISSUES DIVIDER */
+        .issues-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 26px 0 16px;
+        }
+        .issues-divider span {
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .issues-divider::before, .issues-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--amber-border);
+        }
+
+        /* EACH ISSUE */
+        .issue-item {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left: 3px solid var(--orange);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+        .issue-item:hover { background: rgba(255,179,71,0.05); border-left-color: var(--amber); }
+
+        .issue-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .issue-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--amber));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; color: #1a0800;
+            flex-shrink: 0;
+        }
+        .issue-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--amber);
+        }
+        .issue-text {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+            line-height: 1.65;
+            font-weight: 300;
+        }
+
+        .no-issues {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeUp   { from { opacity:0; transform:translateY(16px);  } to { opacity:1; transform:translateY(0); } }
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.18s; }
+        .card:nth-child(3) { animation-delay: 0.26s; }
+        .card:nth-child(4) { animation-delay: 0.34s; }
+
+        .page-footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 600px) {
+            .navbar { padding: 14px 20px; }
+            .card { padding: 20px 18px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="overlay">
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <h2>🌞 Solar AI Help</h2>
+        <div>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="page-hero">
+        <h1>✨ Help & Support ✨</h1>
+        <p>Everything you need · Solar Sight</p>
+    </div>
+
+    <div class="section">
+
+        <!-- ABOUT -->
+        <div class="card">
+            <div class="card-title">📌 About Project</div>
+            <p>
+                This Solar Power Prediction System uses Machine Learning to estimate
+                electricity generation based on environmental inputs such as temperature
+                and solar irradiation. It helps improve efficiency, reduce energy waste,
+                and supports sustainable renewable energy solutions.
+            </p>
+        </div>
+
+        <!-- HOW TO USE -->
+        <div class="card">
+            <div class="card-title">⚙️ How to Use</div>
+            <ul>
+                <li>🔐 Login to the system</li>
+                <li>📊 Navigate to Dashboard</li>
+                <li>🌡 Enter Ambient Temperature</li>
+                <li>🔥 Enter Module Temperature</li>
+                <li>☀️ Enter Irradiation value</li>
+                <li>🚀 Click Predict</li>
+                <li>📈 View result on next page</li>
+            </ul>
+        </div>
+
+        <!-- COMMON ERRORS -->
+        <div class="card">
+            <div class="card-title">❗ Common Errors & Fix</div>
+            <ul>
+                <li>⚠️ Invalid Input → Enter numbers only</li>
+                <li>⚠️ Empty Fields → Fill all values</li>
+                <li>⚠️ Wrong Output → Check realistic data</li>
+            </ul>
+        </div>
+
+        <!-- CONTACT FORM + ISSUES FEED IN ONE CARD -->
+        <div class="card">
+            <div class="card-title">📧 Contact Support</div>
+
+            {% if success %}
+            <div class="success-msg">✅ Your issue has been submitted successfully!</div>
+            {% endif %}
+
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">Your Name</label>
+                    <input type="text" name="name" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Your Issue</label>
+                    <textarea name="issue" placeholder="Describe your issue..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">🚀 Submit Issue</button>
+            </form>
+
+            {% if message %}
+            <div style="margin-top:12px;color:#fff;background:rgba(0,0,0,0.4);padding:12px 16px;border-radius:10px;font-size:14px;">
+                {{ message }}
+            </div>
+            {% endif %}
+
+            
+
+    </div>
+
+    <div class="page-footer">SolarSight · Help & Support Center</div>
+
+</div>
+</body>
+</html>

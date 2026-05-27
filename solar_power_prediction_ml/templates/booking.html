@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Solar Booking</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    color: white;
+    text-align: center;
+
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1920&q=80");
+
+    background-size: cover;
+    background-position: center;
+}
+
+/* HEADER */
+.header {
+    background: rgba(255,140,0,0.9);
+    padding: 15px;
+    box-shadow: 0 0 20px orange;
+}
+
+/* GLASS FORM */
+.box {
+    margin: 100px auto;
+    width: 350px;
+    padding: 30px;
+
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+
+    border-radius: 15px;
+    box-shadow: 0 0 25px orange;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+    border: none;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px 20px;
+    background: orange;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.capacity-guide {
+    margin: 10px;
+    padding: 12px;
+
+    background: rgba(212, 166, 126, 0.801);
+    backdrop-filter: blur(8px);
+
+    border-radius: 10px;
+    font-size: 14px;
+
+    color: white;
+}
+.back-btn {
+    margin-top: 10px;
+    padding: 10px 20px;
+
+    background: orange;
+    backdrop-filter: blur(8px);
+
+    border: none;
+    border-radius: 8px;
+
+    color: rgb(31, 28, 25);
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: rgba(220, 138, 39, 0.5);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+<h2>🌞 Solar Booking System</h2>
+</div>
+
+<div class="box">
+
+<form method="POST">
+<input type="text" name="name" placeholder="Name" required>
+<input type="email" name="email" placeholder="Email" required>
+<input type="text" name="location" placeholder="Location" required>
+<input type="number" name="capacity" placeholder="Capacity (kW)" required>
+<div class="capacity-guide">
+    <p><b>💡 How to choose capacity?</b></p>
+    <p>🏠 1–2 kW → Small home (lights, fans)</p>
+    <p>🏡 3–5 kW → Medium home (TV, fridge, AC)</p>
+    <p>🏢 5–10 kW → Large home / commercial</p>
+</div>
+<button type="submit">Book Now</button>
+{% if success %}
+    <p style="color: lightgreen; font-weight: bold;">
+        ✅ Booking Successful! Your request is sent to admin.
+    </p>
+    <p style="color: white;">
+        Status: Pending ⏳ | <a href="/status" style="color:orange;">Check Status</a>
+    </p>
+{% endif %}
+
+
+</form>
+<button onclick="history.back()" class="back-btn">⬅ Go Back</button>
+</div>
+
+</body>
+</html>

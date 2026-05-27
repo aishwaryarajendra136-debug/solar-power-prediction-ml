@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Status</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #D4A847;
+    --gold-light: #F0C96A;
+    --gold-dark: #A07830;
+    --bg-dark: #0A0A0A;
+    --bg-card: rgba(255,255,255,0.03);
+    --border: rgba(212,168,71,0.25);
+    --text: #E8E0D0;
+    --text-dim: rgba(232,224,208,0.5);
+    --green: #3DCC7E;
+    --red: #E8524A;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background:
+      linear-gradient(160deg, rgba(176, 150, 118, 0.92) 0%, rgba(244, 208, 170, 0.88) 100%),
+      url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1920&q=80") no-repeat center/cover fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: black;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .header-eyebrow::before,
+  .header-eyebrow::after {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .header-eyebrow::after { background: linear-gradient(90deg, var(--gold), transparent); }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #39352c 0%, #453f32 50%, #5e4f35 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .page-subtitle {
+    margin-top: 10px;
+    font-size: 14px;
+    color: black;
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.7s 0.15s ease both;
+  }
+
+  .stat-pill {
+    padding: 10px 24px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(0,0,0,0.1);
+    font-size: 13px;
+    color: #000;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-pill:first-child { border-radius: 30px 0 0 30px; }
+  .stat-pill:last-child  { border-radius: 0 30px 30px 0; }
+  .stat-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .dot-gold  { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  .dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot-red   { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .stat-pill strong { color: #000; font-weight: 700; }
+
+  .table-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: rgba(10,8,4,0.6);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    animation: fadeUp 0.7s 0.25s ease both;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(212,168,71,0.15);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead {
+    background: linear-gradient(90deg, rgba(42,40,35,0.12), rgba(212,168,71,0.06), rgba(212,168,71,0.12));
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 18px 20px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.25s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(212,211,208,0.04); }
+
+  td {
+    padding: 18px 20px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  td:first-child {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+  }
+  td:nth-child(2) { font-weight: 500; }
+  td:nth-child(4) {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--gold-light);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .status-badge .pulse {
+    width: 6px; height: 6px; border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .status-pending  { background: rgba(212,168,71,0.12); color: var(--gold); border: 1px solid rgba(212,168,71,0.3); }
+  .status-pending .pulse  { background: var(--gold); }
+  .status-approved { background: rgba(61,204,126,0.1); color: var(--green); border: 1px solid rgba(61,204,126,0.3); }
+  .status-approved .pulse { background: var(--green); }
+  .status-rejected { background: rgba(232,82,74,0.1); color: var(--red); border: 1px solid rgba(232,82,74,0.3); }
+  .status-rejected .pulse { background: var(--red); }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; letter-spacing: 1px; }
+
+  .page-footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: rgba(0,0,0,0.3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .back-btn {
+    margin-top: 16px;
+    padding: 10px 20px;
+    background: orange;
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 8px;
+    color: rgb(31,28,25);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .back-btn:hover { background: rgba(220,138,39,0.5); }
+
+  tbody tr { animation: fadeUp 0.4s ease both; }
+  tbody tr:nth-child(1) { animation-delay: 0.30s; }
+  tbody tr:nth-child(2) { animation-delay: 0.36s; }
+  tbody tr:nth-child(3) { animation-delay: 0.42s; }
+  tbody tr:nth-child(4) { animation-delay: 0.48s; }
+  tbody tr:nth-child(5) { animation-delay: 0.54s; }
+  tbody tr:nth-child(6) { animation-delay: 0.60s; }
+  tbody tr:nth-child(7) { animation-delay: 0.66s; }
+  tbody tr:nth-child(8) { animation-delay: 0.72s; }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+
+  @media (max-width: 700px) {
+    th, td { padding: 12px 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-eyebrow">Solar Sight</div>
+  <div class="page-title">Booking Status</div>
+  <div class="page-subtitle">Your solar installation requests</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-pill">
+    <span class="dot dot-gold"></span>Total <strong>{{ bookings|length }}</strong>
+  </div>
+  <div class="stat-pill">
+    <span class="dot dot-green"></span>Approved
+    <strong>{{ bookings | selectattr('status', 'equalto', 'Approved') | list | length }}</strong>
+  </div>
+  <div class="stat-pill">
+    <span class="dot dot-red"></span>Rejected
+    <strong>{{ bookings | selectattr('status', 'equalto', 'Rejected') | list | length }}</strong>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Location</th>
+        <th>Capacity</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.name }}</td>
+        <td>📍 {{ b.location }}</td>
+        <td>{{ b.capacity }} kW</td>
+        <td>
+          {% set s = b.status | lower %}
+          <span class="status-badge status-{{ s }}">
+            <span class="pulse"></span>
+            {{ b.status }}
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+
+      {% if not bookings %}
+      <tr>
+        <td colspan="5">
+          <div class="empty">
+            <div class="empty-icon">📭</div>
+            <div class="empty-text">No bookings found for your account</div>
+          </div>
+        </td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<div class="page-footer">SolarSight Admin Panel · Booking Management</div>
+<center>
+  <a href="{{ url_for('dashboard') }}" class="back-btn">⬅ Go Back</a>
+</center>
+
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Solar Prediction</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            background: url("https://images.unsplash.com/photo-1473341304170-971dccb5ac1e") no-repeat center/cover;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: -1;
+        }
+        
+        /* ☀️ Sun */
+        .sun {
+            position: absolute;
+            top: 80px;
+            left: 80px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd000, #ff6a00);
+            box-shadow: 0 0 50px orange;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: right;
+            gap: 30px;
+            padding: 15px;
+            background: rgba(255,140,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .navbar a:hover {
+            color: #ffd000;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            color: #ffd000;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: orange;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Section */
+        .section {
+            text-align: center;
+            padding: 50px;
+        }
+
+        /* Cards */
+        .card-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 260px;
+            padding: 25px;
+            border-radius: 15px;
+            background: rgba(255, 165, 0, 0.15);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255,140,0,0.5);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 0 30px orange;
+        }
+
+        .icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #ffd000;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+        }
+
+        .modal-box {
+            background: white;
+            color: black;
+            width: 40%;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sun -->
+<div class="sun"></div>
+
+
+<!-- Navbar -->
+<div class="navbar">
+    <a href="/">🏚️Home</a>
+    <a href="/login">🔒Login</a>
+    <a href="/dashboard">🎯Dashboard</a>
+    <a href="/admin_login">👤Admin</a>
+    <a href="/about">🔎About</a>
+    <a href="/help">📞Help</a>
+    
+</div>
+
+<!-- Hero -->
+<div class="hero">
+    <h1>Solar Power Generation Prediction And Booking</h1>
+    <p>
+        Predict solar energy generation using machine learning based on environmental conditions.
+    </p>
+    <a href="/login">
+    <button class="btn">Get Started</button>
+    </a>
+</div>
+
+<!-- Section -->
+<div class="section">
+    <h2>Why This Project?</h2>
+
+    <div class="card-container">
+
+        <div class="card" onclick="openModal('prediction')">
+            <div class="icon">⚡</div>
+            <h3>Accurate Prediction</h3>
+            <p>Machine learning-based solar estimation.</p>
+        </div>
+
+        <div class="card" onclick="openModal('weather')">
+            <div class="icon">🌥️</div>
+            <h3>Weather Driven</h3>
+            <p>Uses real environmental data.</p>
+        </div>
+
+        <div class="card" onclick="openModal('booking')">
+            <div class="icon">📅</div>
+            <h3>Solar Booking</h3>
+            <p> A minimalist outline of a house with solar panels on the roof.</p>
+        </div>
+        
+
+        <div class="card" onclick="openModal('green')">
+            <div class="icon">🌱</div>
+            <h3>Green Energy</h3>
+            <p>Supports renewable energy solutions.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+    <div class="modal-box">
+        <h2 id="title"></h2>
+        <p id="text"></p>
+        <button onclick="goPage()" class="btn">Go</button>
+        <button onclick="closeModal()" class="btn">Close</button>
+    </div>
+</div>
+
+<script>
+let page = "";
+
+function openModal(type){
+    document.getElementById("modal").style.display = "block";
+
+    if(type === "prediction"){
+        title.innerText = "Accurate Prediction";
+        text.innerText = "Uses machine learning model to predict solar power.";
+        page = "/prediction";
+    }
+    else if(type === "weather"){
+        title.innerText = "Weather Driven";
+        text.innerText = "Uses temperature and irradiation data.";
+        page = "/prediction";
+    }
+    else{
+        title.innerText = "Green Energy";
+        text.innerText = "Promotes clean and renewable energy.";
+        page = "/about";
+    }
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+function goPage(){
+    window.location.href = page;
+}
+</script>
+
+</body>
+</html>

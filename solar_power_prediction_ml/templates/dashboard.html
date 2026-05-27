@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarSight — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  color: white;
+  background:
+    linear-gradient(rgba(0,0,0,0.68), rgba(10,0,20,0.82)),
+    url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1800&auto=format&fit=crop') no-repeat center/cover fixed;
+}
+
+/* ── SIDEBAR ─────────────────────────────────── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: rgba(15, 5, 30, 0.82);
+  border-right: 1px solid rgba(245,140,0,0.2);
+  backdrop-filter: blur(22px);
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 20px;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  display: flex; align-items: center; gap: 11px;
+  padding: 24px 20px 22px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  margin-bottom: 10px;
+}
+.logo-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, #F5C842, #E8760A);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(245,166,35,0.4);
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+}
+.logo-text span { color: #F5A623; }
+
+.nav-section {
+  font-size: 10px; font-weight: 500; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,0.28);
+  padding: 12px 20px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; margin: 2px 10px;
+  border-radius: 10px;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer; font-size: 13.5px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: all 0.18s;
+}
+.nav-item:hover {
+  background: rgba(245,140,0,0.13);
+  color: white;
+  border-color: rgba(245,140,0,0.22);
+}
+.nav-item.active {
+  background: rgba(245,166,35,0.16);
+  color: #F5A623;
+  border-color: rgba(245,166,35,0.32);
+  font-weight: 500;
+}
+.nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 20px 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.sys-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,0.35); }
+.green-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #4ADE80; box-shadow: 0 0 6px #4ADE80;
+  animation: blink 2s ease-in-out infinite; flex-shrink: 0;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── MAIN ─────────────────────────────────────── */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  padding: 26px 26px 48px;
+  overflow-x: hidden;
+}
+
+/* ── TOPBAR ───────────────────────────────────── */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.topbar h1 { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+.topbar p { font-size: 12px; color: rgba(255,255,255,0.38); margin-top: 3px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.clock {
+  font-size: 13px; color: rgba(255,255,255,0.5);
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  padding: 6px 14px; border-radius: 20px;
+  font-family: 'Syne', sans-serif; letter-spacing: 0.5px;
+}
+.status-badge {
+  font-size: 12px; background: rgba(74,222,128,0.12); color: #4ADE80;
+  border: 1px solid rgba(74,222,128,0.28); padding: 5px 13px;
+  border-radius: 20px; display: flex; align-items: center; gap: 6px;
+}
+.refresh-btn {
+  font-size: 12px; color: #F5A623;
+  background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3);
+  padding: 5px 13px; border-radius: 20px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all 0.18s;
+}
+.refresh-btn:hover { background: rgba(245,166,35,0.2); }
+
+/* ── GLASS CARD ──────────────────────────────── */
+.card {
+  background: rgba(255,255,255,0.055);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 16px;
+  backdrop-filter: blur(16px);
+}
+
+/* ── METRIC STRIP ────────────────────────────── */
+.metric-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 18px; }
+.metric-card { padding: 18px 18px 14px; position: relative; overflow: hidden; }
+.metric-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2.5px; }
+.metric-card.orange::before { background: linear-gradient(90deg,#F5C842,#E8760A); }
+.metric-card.blue::before   { background: linear-gradient(90deg,#3B82F6,#60A5FA); }
+.metric-card.green::before  { background: linear-gradient(90deg,#10B981,#34D399); }
+.metric-card.purple::before { background: linear-gradient(90deg,#8B5CF6,#A78BFA); }
+.metric-label { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.metric-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; }
+.metric-sub { font-size: 11px; color: rgba(255,255,255,0.38); margin-top: 6px; }
+.metric-icon { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:28px; opacity:0.1; }
+
+/* ── CHART GRID ──────────────────────────────── */
+.chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.card-inner { padding: 20px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.card-title { font-size: 13.5px; font-weight: 500; }
+.card-badge { font-size: 11px; color: rgba(255,255,255,0.38); background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 20px; }
+.mini-legend { display: flex; gap: 12px; font-size: 11px; color: rgba(255,255,255,0.38); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+/* ── TABLE ───────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { padding: 8px 10px; text-align: left; color: rgba(255,255,255,0.38); font-size: 10.5px; font-weight: 400; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+tbody td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+tbody tr:last-child td { border: none; }
+.power-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); margin-top: 5px; }
+.power-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,#F5C842,#E8760A); }
+
+/* ── ACTIONS ─────────────────────────────────── */
+.actions { display: flex; flex-direction: column; gap: 9px; }
+.action-btn {
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 14px; border-radius: 10px;
+  border: 1px solid rgba(245,140,0,0.25);
+  background: rgba(245,140,0,0.08);
+  color: #F5A623; font-size: 13px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.18s; text-align: left; width: 100%;
+}
+.action-btn:hover { background: rgba(245,140,0,0.17); border-color: rgba(245,140,0,0.42); }
+.action-btn.danger { border-color: rgba(248,113,113,0.25); background: rgba(248,113,113,0.07); color: #F87171; }
+.action-btn.danger:hover { background: rgba(248,113,113,0.14); border-color: rgba(248,113,113,0.42); }
+
+/* ── CONDITIONS ──────────────────────────────── */
+.cond-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: rgba(255,255,255,0.6); }
+.cond-row:last-child { border: none; }
+.cond-val { font-weight: 500; color: white; font-family: 'Syne', sans-serif; font-size: 14px; }
+
+/* ── EMPTY ───────────────────────────────────── */
+.empty-state { text-align: center; padding: 28px 16px; color: rgba(255,255,255,0.28); font-size: 13px; }
+
+/* ── TOAST ───────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  padding: 14px 22px; border-radius: 12px;
+  background: rgba(15,5,30,0.95); border: 1px solid rgba(245,166,35,0.3);
+  backdrop-filter: blur(20px); font-size: 13px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.warn { border-color: rgba(248,113,113,0.4); }
+.toast.success { border-color: rgba(74,222,128,0.4); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+.metric-grid { animation: fadeUp 0.4s ease both; }
+.chart-grid  { animation: fadeUp 0.45s 0.05s ease both; }
+.bottom-grid { animation: fadeUp 0.45s 0.10s ease both; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">☀</div>
+    <div class="logo-text">Solar<span>Sight</span></div>
+  </div>
+
+  <div class="nav-section">
+  <a class="nav-item active" href="{{ url_for('dashboard') }}"><span class="nav-icon">🏠</span> Dashboard</a>
+<a class="nav-item" href="{{ url_for('prediction') }}"><span class="nav-icon">📘</span> Prediction</a>
+<a class="nav-item" href="{{ url_for('book') }}"><span class="nav-icon">📩</span> Booking</a>
+<a class="nav-item" href="{{ url_for('status') }}"><span class="nav-icon">📊</span> Status</a>
+
+<a class="nav-item" href="{{ url_for('about') }}"><span class="nav-icon">📜</span> About</a>
+<a class="nav-item" href="{{ url_for('help_page') }}"><span class="nav-icon">📞</span> Help</a>
+<a class="nav-item" href="{{ url_for('logout') }}"><span class="nav-icon">🚪</span> Logout</a>
+  </div>
+  
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <h1>Dashboard</h1>
+      <p id="dateLabel"></p>
+    </div>
+    <div class="topbar-right">
+      <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="status-badge"><div class="green-dot"></div> System Active</div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metric-grid">
+    <div class="card metric-card orange">
+      <div class="metric-label">Total Predictions</div>
+      <div class="metric-value" id="total">—</div>
+      <div class="metric-sub" id="totalSub">No data yet</div>
+      <div class="metric-icon">📊</div>
+    </div>
+    <div class="card metric-card blue">
+      <div class="metric-label">Last Output</div>
+      <div class="metric-value" id="last">—</div>
+      <div class="metric-sub" id="lastSub">Run a prediction first</div>
+      <div class="metric-icon">⚡</div>
+    </div>
+    <div class="card metric-card green">
+      <div class="metric-label">Average Output</div>
+      <div class="metric-value" id="avg">—</div>
+      <div class="metric-sub" id="avgSub">Run a prediction first</div>
+      <div class="metric-icon">☀</div>
+    </div>
+    <div class="card metric-card purple">
+      <div class="metric-label">Peak Output</div>
+      <div class="metric-value" id="peak">—</div>
+      <div class="metric-sub" id="peakSub">Run a prediction first</div>
+      <div class="metric-icon">🔋</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="chart-grid">
+    <div class="card card-inner">
+      <div class="card-header">
+        <span class="card-title">Prediction History — DC Power</span>
+        <div class="mini-legend">
+          <span><span class="legend-dot" style="background:#F5A623"></span>Output (W)</span>
+        </div>
+      </div>
+      <div style="position:relative;width:100%;height:220px;" id="lineWrap">
+        <canvas id="lineChart"></canvas>
+      </div>
+      <div class="empty-state" id="lineEmpty" style="display:none;">No predictions yet — go to Prediction page.</div>
+    </div>
+
+    <div class="card card-inner">
+      <div class="card-header">
+        <span class="card-title">Output Distribution</span>
+        <span class="card-badge" id="doughnutBadge">All time</span>
+      </div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="doughnutChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="bottom-grid">
+
+    <!-- Recent table -->
+    <div class="card card-inner">
+      <div class="card-header">
+        <span class="card-title">Recent Predictions</span>
+        <span class="card-badge">Last 5</span>
+      </div>
+      <table>
+        <thead><tr><th>Time</th><th>Output</th><th>Bar</th></tr></thead>
+        <tbody id="tableData"></tbody>
+      </table>
+      <div class="empty-state" id="tableEmpty" style="display:none;">No predictions recorded yet.</div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="card card-inner">
+      <div class="card-header">
+        <span class="card-title">Last 7 Predictions</span>
+        <span class="card-badge">W</span>
+      </div>
+      <div style="position:relative;width:100%;height:180px;" id="barWrap">
+        <canvas id="barChart"></canvas>
+      </div>
+      <div class="empty-state" id="barEmpty" style="display:none;">No data yet.</div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card card-inner">
+      <div class="card-header"><span class="card-title">Quick Actions</span></div>
+      <div class="actions">
+        <button class="action-btn" onclick="loadData()">↻ Reload Data</button>
+
+        <button class="action-btn" onclick="viewReport()">📊 View Full Report</button>
+        <button class="action-btn danger" onclick="clearData()">🗑 Clear History</button>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07);">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.28);margin-bottom:10px;">Avg Conditions</div>
+        <div class="cond-row"><span>Ambient Temp</span><span class="cond-val" id="cAmb">—°C</span></div>
+        <div class="cond-row"><span>Module Temp</span><span class="cond-val" id="cMod">—°C</span></div>
+        <div class="cond-row"><span>Irradiation</span><span class="cond-val" id="cIrr">— W/m²</span></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CLOCK & DATE ─────────────────────────────────────────────
+setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString(); }, 1000);
+document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+document.getElementById('dateLabel').innerText = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+// ── TOAST ────────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+// ── VIEW FULL REPORT (opens new tab) ─────────────────────────
+function viewReport() {
+  let data = [];
+  try { data = JSON.parse(localStorage.getItem('solarsight-predictions') || '[]'); } catch(e) {}
+  if (!data.length) { showToast('⚠ No prediction data to report.', 'warn'); return; }
+
+  const powers = data.map(d => +d.dcPower);
+  const avg    = (powers.reduce((a,b)=>a+b,0)/powers.length).toFixed(2);
+  const peak   = Math.max(...powers).toFixed(2);
+  const min    = Math.min(...powers).toFixed(2);
+
+  const rows = data.map(r => `<tr>
+    <td>${r.t}</td>
+    <td>${(+r.amb).toFixed(1)}°C</td>
+    <td>${(+r.mod).toFixed(1)}°C</td>
+    <td>${(+r.irr).toFixed(0)} W/m²</td>
+    <td style="font-weight:700;color:#F5A623">${(+r.dcPower).toFixed(2)} W</td>
+  </tr>`).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>SolarSight — Full Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans&display=swap" rel="stylesheet">
+  <style>
+    body { font-family:'DM Sans',sans-serif; background:#0d0d1a; color:white; padding:36px; }
+    h1 { font-family:'Syne',sans-serif; font-size:26px; color:#F5A623; margin-bottom:6px; }
+    p  { color:rgba(255,255,255,0.4); font-size:13px; margin-bottom:28px; }
+    .stats { display:flex; gap:14px; margin-bottom:28px; flex-wrap:wrap; }
+    .stat { background:rgba(255,255,255,0.06); border-radius:12px; padding:16px 24px; border:1px solid rgba(255,255,255,0.1); }
+    .stat-lbl { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4); margin-bottom:6px; }
+    .stat-val { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { padding:10px 14px; text-align:left; color:rgba(255,255,255,0.4); font-size:11px; border-bottom:1px solid rgba(255,255,255,0.08); }
+    td { padding:11px 14px; border-bottom:1px solid rgba(255,255,255,0.05); }
+    tr:hover td { background:rgba(255,255,255,0.03); }
+    tr:last-child td { border:none; }
+  </style></head><body>
+  <h1>☀ SolarSight — Full Prediction Report</h1>
+  <p>Generated: ${new Date().toLocaleString()}</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">Total Predictions</div><div class="stat-val">${data.length}</div></div>
+    <div class="stat"><div class="stat-lbl">Average DC Power</div><div class="stat-val">${avg} W</div></div>
+    <div class="stat"><div class="stat-lbl">Peak Output</div><div class="stat-val">${peak} W</div></div>
+    <div class="stat"><div class="stat-lbl">Minimum Output</div><div class="stat-val">${min} W</div></div>
+  </div>
+  <table><thead><tr><th>Time</th><th>Ambient Temp</th><th>Module Temp</th><th>Irradiation</th><th>DC Power</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  </body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  window.open(URL.createObjectURL(blob), '_blank');
+  showToast('✓ Report opened in new tab.', 'success');
+}
+
+// ── CLEAR DATA ───────────────────────────────────────────────
+function clearData() {
+  if (!confirm('Delete all prediction history? This cannot be undone.')) return;
+  localStorage.removeItem('solarsight-predictions');
+  loadData();
+  showToast('🗑 History cleared.', 'warn');
+}
+
+// ── CHART INSTANCES ──────────────────────────────────────────
+let lineInst = null, doughnutInst = null, barInst = null;
+
+// ── MAIN LOAD ────────────────────────────────────────────────
+function loadData() {
+  let data = [];
+  try { data = JSON.parse(localStorage.getItem('solarsight-predictions') || '[]'); } catch(e) {}
+
+  const $ = id => document.getElementById(id);
+
+  if (!data.length) {
+    $('total').innerText = '0';   $('totalSub').innerText = 'No predictions yet';
+    $('last').innerText  = '— W'; $('lastSub').innerText  = 'Run a prediction first';
+    $('avg').innerText   = '— W'; $('avgSub').innerText   = 'Run a prediction first';
+    $('peak').innerText  = '— W'; $('peakSub').innerText  = 'Run a prediction first';
+    $('tableData').innerHTML = '';
+    $('tableEmpty').style.display = 'block';
+    $('lineEmpty').style.display  = 'block';
+    $('lineWrap').style.display   = 'none';
+    $('barEmpty').style.display   = 'block';
+    $('barWrap').style.display    = 'none';
+    $('cAmb').innerText = '—°C';
+    $('cMod').innerText = '—°C';
+    $('cIrr').innerText = '— W/m²';
+    if (lineInst)  { lineInst.destroy();  lineInst  = null; }
+    if (barInst)   { barInst.destroy();   barInst   = null; }
+    renderDoughnut([]);
+    return;
+  }
+
+  const powers = data.map(d => Number(d.dcPower) || 0);
+  const avgVal = powers.reduce((a,b)=>a+b,0) / powers.length;
+  const peakVal = Math.max(...powers);
+  const lastVal = powers[0];
+
+  $('total').innerText    = data.length;
+  $('totalSub').innerText = `Last: ${data[0].t}`;
+  $('last').innerText     = lastVal.toFixed(1) + ' W';
+  $('lastSub').innerText  = 'At ' + (data[0].t || '—');
+  $('avg').innerText      = avgVal.toFixed(1) + ' W';
+  $('avgSub').innerText   = 'Over ' + data.length + ' predictions';
+  $('peak').innerText     = peakVal.toFixed(1) + ' W';
+  $('peakSub').innerText  = 'Best recorded output';
+  $('doughnutBadge').innerText = data.length + ' total';
+
+  // Avg conditions from real prediction data
+  const avg_f = arr => arr.reduce((a,b)=>a+b,0)/arr.length;
+  $('cAmb').innerText = avg_f(data.map(d=>+d.amb)).toFixed(1) + '°C';
+  $('cMod').innerText = avg_f(data.map(d=>+d.mod)).toFixed(1) + '°C';
+  $('cIrr').innerText = avg_f(data.map(d=>+d.irr)).toFixed(0) + ' W/m²';
+
+  // Table
+  $('tableEmpty').style.display = 'none';
+  const tbody = $('tableData');
+  tbody.innerHTML = '';
+  data.slice(0,5).forEach(d => {
+    const pct = peakVal > 0 ? Math.round((Number(d.dcPower)/peakVal)*100) : 0;
+    tbody.innerHTML += `<tr>
+      <td style="color:rgba(255,255,255,0.45);font-size:12px;">${d.t||'—'}</td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;">${Number(d.dcPower).toFixed(1)} W</td>
+      <td style="width:80px;"><div class="power-bar"><div class="power-fill" style="width:${pct}%"></div></div></td>
+    </tr>`;
+  });
+
+  // Show chart canvases
+  $('lineEmpty').style.display = 'none'; $('lineWrap').style.display = 'block';
+  $('barEmpty').style.display  = 'none'; $('barWrap').style.display  = 'block';
+
+  renderLineChart(data.slice(0,10).reverse());
+  renderDoughnut(powers);
+  renderBarChart(data.slice(0,7).reverse());
+}
+
+// ── LINE CHART ───────────────────────────────────────────────
+function renderLineChart(pts) {
+  if (lineInst) { lineInst.destroy(); lineInst = null; }
+  lineInst = new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: pts.map(d => d.t || ''),
+      datasets: [{
+        label: 'DC Power (W)', data: pts.map(d => Number(d.dcPower)),
+        borderColor: '#F5A623', backgroundColor: 'rgba(245,166,35,0.10)',
+        fill: true, tension: 0.4,
+        pointRadius: 4, pointBackgroundColor: '#F5C842', borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks:{ color:'rgba(255,255,255,0.35)', font:{size:10}, maxRotation:40 }, grid:{ color:'rgba(255,255,255,0.05)' } },
+        y: { ticks:{ color:'rgba(255,255,255,0.35)', font:{size:11}, callback: v => v+' W' }, grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true }
+      }
+    }
+  });
+}
+
+// ── DOUGHNUT ─────────────────────────────────────────────────
+function renderDoughnut(powers) {
+  if (doughnutInst) { doughnutInst.destroy(); doughnutInst = null; }
+  const low  = powers.filter(p => p <  500).length;
+  const mid  = powers.filter(p => p >= 500 && p < 1200).length;
+  const high = powers.filter(p => p >= 1200).length;
+  doughnutInst = new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Low (<500W)', 'Mid (500–1200W)', 'High (>1200W)'],
+      datasets: [{ data:[low||0,mid||0,high||0], backgroundColor:['#F87171','#F5A623','#4ADE80'], borderWidth:0, hoverOffset:6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout:'68%',
+      plugins: { legend:{ display:true, position:'bottom', labels:{ color:'rgba(255,255,255,0.45)', boxWidth:10, font:{size:11}, padding:10 } } }
+    }
+  });
+}
+
+// ── BAR CHART ────────────────────────────────────────────────
+function renderBarChart(pts) {
+  if (barInst) { barInst.destroy(); barInst = null; }
+  const peakV = Math.max(...pts.map(d=>+d.dcPower));
+  barInst = new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: pts.map(d => d.t || ''),
+      datasets: [{
+        data: pts.map(d => Number(d.dcPower)),
+        backgroundColor: pts.map(d => (+d.dcPower===peakV) ? 'rgba(245,194,66,0.9)' : 'rgba(245,166,35,0.45)'),
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{ display:false } },
+      scales: {
+        x: { ticks:{ color:'rgba(255,255,255,0.35)', font:{size:10}, maxRotation:40 }, grid:{ display:false } },
+        y: { ticks:{ color:'rgba(255,255,255,0.35)', font:{size:11} }, grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true }
+      }
+    }
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadData();
+setInterval(loadData, 10000);
+</script>
+</body>
+</html>

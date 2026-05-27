@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    position: fixed;
+    width: 220px;
+    height: 100%;
+    background: linear-gradient(180deg, #c9882a 0%, #a06518 100%);
+    box-shadow: 4px 0 20px rgba(0,0,0,0.4);
+    padding-top: 20px;
+    text-align: center;
+    overflow-y: auto;
+}
+
+.sidebar h3 {
+    color: #fff;
+    margin-bottom: 10px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 6px 10px;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 500;
+    background: rgba(0,0,0,0.15);
+    transition: 0.25s;
+    border: 1px solid transparent;
+}
+
+.sidebar a:hover, .sidebar a.active {
+    background: rgba(255,255,255,0.95);
+    color: #b5741e;
+    border-color: rgba(255,255,255,0.3);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+
+/* MAIN */
+.main {
+    margin-left: 220px;
+    padding: 20px;
+    width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)),
+        url("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1920&q=80");
+    background-size: cover;
+    background-position: center;
+    color: white;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(135deg, rgba(201,136,42,0.95), rgba(160,101,24,0.95));
+    padding: 18px 20px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+    margin-bottom: 20px;
+}
+
+.header h2 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.header h4 {
+    margin: 0;
+    font-weight: 400;
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+}
+
+/* ── DASHBOARD STYLES ── */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp 0.5s ease both;
+}
+
+.dash-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    padding: 22px 16px 18px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(14px);
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.dash-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5);
+}
+
+.dash-card.c-total    { background: linear-gradient(135deg, rgba(193,124,39,0.6), rgba(120,70,10,0.45)); }
+.dash-card.c-approved { background: linear-gradient(135deg, rgba(34,139,34,0.5), rgba(0,80,0,0.4)); }
+.dash-card.c-rejected { background: linear-gradient(135deg, rgba(180,30,30,0.5), rgba(100,0,0,0.4)); }
+.dash-card.c-pending  { background: linear-gradient(135deg, rgba(200,130,0,0.5), rgba(120,70,0,0.4)); }
+
+.dash-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+}
+.dash-card.c-total::before    { background: linear-gradient(90deg, #f5a623, #ffd080); }
+.dash-card.c-approved::before { background: linear-gradient(90deg, #4ade80, #22c55e); }
+.dash-card.c-rejected::before { background: linear-gradient(90deg, #f87171, #ef4444); }
+.dash-card.c-pending::before  { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+
+.dash-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+
+.dash-num {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+}
+.dash-card.c-total    .dash-num { color: #ffd080; }
+.dash-card.c-approved .dash-num { color: #4ade80; }
+.dash-card.c-rejected .dash-num { color: #f87171; }
+.dash-card.c-pending  .dash-num { color: #fbbf24; }
+
+.dash-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* info row */
+.dash-info-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+    animation: fadeUp 0.5s 0.1s ease both;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+.dash-info-box {
+    background: rgba(179, 113, 47, 0.18);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+}
+
+.dash-info-box h4 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #ffd080;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding-bottom: 8px;
+}
+
+.dash-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+}
+.dash-stat-row:last-child { border-bottom: none; }
+.dash-stat-row .key { color: rgba(255,255,255,0.6); }
+.dash-stat-row .val { font-weight: 700; color: #fff; }
+
+.bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    height: 8px;
+    margin-top: 4px;
+    overflow: hidden;
+}
+.bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    box-shadow: 0 0 8px rgba(74,222,128,0.4);
+}
+
+.dash-tip {
+    background: rgba(0,0,0,0.4);
+    border-left: 3px solid #f5a623;
+    border-radius: 0 10px 10px 0;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    animation: fadeUp 0.5s 0.2s ease both;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+/* ── SECTION CARD ── */
+.card {
+    margin-top: 20px;
+    background: rgba(179, 113, 47, 0.12);
+    backdrop-filter: blur(14px);
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+}
+
+.card h3 {
+    margin-top: 0;
+    color: #ffd080;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    font-size: 16px;
+    letter-spacing: 0.3px;
+}
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; }
+td, th {
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+}
+th {
+    background: rgba(135, 77, 5, 0.85);
+    color: #ffd080;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+tr:hover td { background: rgba(255,255,255,0.04); }
+
+/* STATUS BADGES */
+.status { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; }
+.approved { background: rgba(0,255,0,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+.rejected { background: rgba(255,0,0,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+.pending  { background: rgba(255,165,0,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+
+/* BUTTONS */
+.btn { padding: 5px 12px; margin: 2px; text-decoration: none; border-radius: 6px; font-size: 12px; display: inline-block; font-weight: 600; transition: 0.2s; }
+.approve { background: rgba(34,139,34,0.8); color: white; border: 1px solid rgba(74,222,128,0.3); }
+.approve:hover { background: rgba(34,139,34,1); }
+.reject  { background: rgba(180,30,30,0.8); color: white; border: 1px solid rgba(248,113,113,0.3); }
+.reject:hover { background: rgba(180,30,30,1); }
+.read-btn { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: 0.2s; }
+.read-btn:hover { background: rgba(255,255,255,0.28); }
+
+.unread-row td { background: rgba(255, 200, 0, 0.05); }
+.issue-text { text-align: left; max-width: 260px; word-break: break-word; }
+
+.info {
+    margin-top: 20px;
+    background: rgba(0,0,0,0.5);
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3>⚜️ Admin</h3>
+    <a href="#dashboard" onclick="show('dashboard')">🏠 Dashboard</a>
+    <a href="#bookings"  onclick="show('bookings')">📋 Bookings</a>
+    <a href="#users"     onclick="show('users')">👤 Users</a>
+    <a href="#feedback" onclick="show('feedback')">💬 Feedback</a>
+    <a href="{{ url_for('logout') }}">🚪 Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        <h2>🛠 Admin Panel</h2>
+        <h4>Manage bookings, users and feedback</h4>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="sec-dashboard">
+
+        <div class="dash-grid">
+            <div class="dash-card c-total">
+                <span class="dash-icon">📋</span>
+                <div class="dash-num">{{ total_bookings }}</div>
+                <div class="dash-label">Total Bookings</div>
+            </div>
+            <div class="dash-card c-approved">
+                <span class="dash-icon">✅</span>
+                <div class="dash-num">{{ approved_count }}</div>
+                <div class="dash-label">Approved</div>
+            </div>
+            <div class="dash-card c-rejected">
+                <span class="dash-icon">❌</span>
+                <div class="dash-num">{{ rejected_count }}</div>
+                <div class="dash-label">Rejected</div>
+            </div>
+            <div class="dash-card c-pending">
+                <span class="dash-icon">⏳</span>
+                <div class="dash-num">{{ pending_count }}</div>
+                <div class="dash-label">Pending</div>
+            </div>
+        </div>
+
+        <div class="dash-info-row">
+            <div class="dash-info-box">
+                <h4>📊 Booking Summary</h4>
+                <div class="dash-stat-row">
+                    <span class="key">Total Requests</span>
+                    <span class="val">{{ total_bookings }}</span>
+                </div>
+                <div class="dash-stat-row">
+                    <span class="key">Approved</span>
+                    <span class="val" style="color:#4ade80">{{ approved_count }}</span>
+                </div>
+                <div class="dash-stat-row">
+                    <span class="key">Rejected</span>
+                    <span class="val" style="color:#f87171">{{ rejected_count }}</span>
+                </div>
+                <div class="dash-stat-row">
+                    <span class="key">Pending Review</span>
+                    <span class="val" style="color:#fbbf24">{{ pending_count }}</span>
+                </div>
+                <div style="margin-top:12px">
+                    <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:4px">
+                        Approval Rate —
+                        {% if total_bookings > 0 %}
+                            {{ ((approved_count / total_bookings) * 100) | round(1) }}%
+                        {% else %}0%{% endif %}
+                    </div>
+                    <div class="bar-wrap">
+                        <div class="bar-fill" style="width:{% if total_bookings > 0 %}{{ ((approved_count / total_bookings) * 100) | round(1) }}%{% else %}0%{% endif %}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-tip">
+            💡 Use the sidebar to navigate between Bookings, Users, and Feedback sections.
+        </div>
+    </div>
+
+    <!-- ── BOOKINGS ── -->
+    <div id="sec-bookings" style="display:none">
+        <div class="card">
+            <h3>📋 All Booking Requests</h3>
+            <table>
+                <tr>
+                    <th>ID</th><th>Name</th><th>Email</th>
+                    <th>Location</th><th>Capacity</th><th>Status</th><th>Action</th>
+                </tr>
+                {% for b in bookings %}
+                <tr>
+                    <td>{{ b.id }}</td>
+                    <td>{{ b.name }}</td>
+                    <td>{{ b.email }}</td>
+                    <td>{{ b.location }}</td>
+                    <td>{{ b.capacity }} kW</td>
+                    <td>
+                        {% if b.status == "Approved" %}
+                            <span class="status approved">✔ Approved</span>
+                        {% elif b.status == "Rejected" %}
+                            <span class="status rejected">✖ Rejected</span>
+                        {% else %}
+                            <span class="status pending">⏳ Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/update_status/{{ b.id }}/approve" class="btn approve">Approve</a>
+                        <a href="/update_status/{{ b.id }}/reject"  class="btn reject">Reject</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div id="sec-users" style="display:none">
+        <div class="card">
+            <h3>👤 Registered Users</h3>
+            {% if users %}
+            <table>
+                <tr><th>S.No</th><th>Username</th></tr>
+                {% for u in users %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ u.username }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color:rgba(255,255,255,0.6); text-align:center; padding:20px">
+                No users registered yet.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── FEEDBACK ── -->
+    <div id="sec-feedback" style="display:none">
+        <div class="card">
+            <h3>💬 User Feedback &amp; Help Requests</h3>
+            {% if feedbacks %}
+            <table>
+                <tr>
+                    <th>#</th><th>Name</th><th>Email</th>
+                    <th>Issue</th>
+                </tr>
+                {% for f in feedbacks %}
+                <tr {% if not f.read %}class="unread-row"{% endif %}>
+                    <td>{{ f.id }}</td>
+                    <td>{{ f.name }}</td>
+                    <td>{{ f.email }}</td>
+                    <td class="issue-text">{{ f.issue }}</td>
+                    
+                    
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color:rgba(255,255,255,0.6); text-align:center; padding:20px">
+                No feedback submitted yet.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+function show(section) {
+    var sections = ['dashboard','bookings','users','feedback'];
+    sections.forEach(function(s) {
+        document.getElementById('sec-' + s).style.display = 'none';
+    });
+    document.getElementById('sec-' + section).style.display = 'block';
+}
+
+if (window.location.hash === '#feedback') {
+    show('feedback');
+}
+</script>
+</body>
+</html>
